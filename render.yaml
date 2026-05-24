@@ -1,0 +1,43 @@
+services:
+  # Discord Bot
+  - type: worker
+    name: hostbot-discord
+    env: node
+    buildCommand: npm install
+    startCommand: node bot/index.js
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: BASE_URL
+        fromService:
+          type: web
+          name: hostbot-website
+          property: host
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  # Website + API
+  - type: web
+    name: hostbot-website
+    env: node
+    buildCommand: npm install
+    startCommand: node website/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        sync: false
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — HostBot Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070711; --surface: #0f0f1e; --surface2: #13131f;
+    --border: #1e1e3a; --accent: #5865f2; --green: #10b981;
+    --yellow: #f59e0b; --red: #ef4444; --text: #e2e8f0; --muted: #64748b;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; }
+  /* Sidebar */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 240px; background: var(--surface); border-right: 1px solid var(--border);
+    padding: 24px 0; display: flex; flex-direction: column; flex-shrink: 0;
+    position: fixed; height: 100vh; overflow-y: auto;
+  }
+  .sidebar-logo { padding: 0 24px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .sidebar-logo h2 { font-size: 20px; font-weight: 700; }
+  .sidebar-logo h2 span { color: var(--accent); }
+  .sidebar-logo p { color: var(--muted); font-size: 12px; margin-top: 4px; font-family: 'JetBrains Mono'; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px; color: var(--muted); font-size: 14px;
+    cursor: pointer; transition: all .2s; border-left: 3px solid transparent;
+    text-decoration: none;
+  }
+  .nav-item.active, .nav-item:hover { color: var(--text); background: rgba(88,101,242,0.1); border-left-color: var(--accent); }
+  .nav-item .icon { font-size: 16px; }
+  .sidebar-bottom { margin-top: auto; padding: 24px; border-top: 1px solid var(--border); }
+  .logout-btn {
+    width: 100%; background: rgba(239,68,68,0.1); color: #fca5a5;
+    border: 1px solid rgba(239,68,68,0.2); padding: 10px;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-family: 'Space Grotesk', sans-serif;
+    transition: background .2s;
+  }
+  .logout-btn:hover { background: rgba(239,68,68,0.2); }
+
+  /* Main */
+  .main { margin-left: 240px; padding: 40px; flex: 1; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+  .topbar h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
+    color: var(--green); padding: 6px 14px; border-radius: 100px; font-size: 13px;
+  }
+  .status-badge.stopped { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* Cards */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .stat-val { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono'; }
+  .stat-sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .progress { height: 6px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #5865f2, #7c3aed); border-radius: 3px; transition: width .5s ease; }
+  .progress-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+
+  /* Controls */
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin-bottom: 24px; }
+  .section h3 { font-size: 16px; margin-bottom: 20px; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ctrl-btn {
+    padding: 10px 24px; border-radius: 8px; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Space Grotesk';
+    transition: opacity .2s, transform .1s;
+  }
+  .ctrl-btn:active { transform: scale(.97); }
+  .ctrl-btn.start { background: rgba(16,185,129,0.2); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .ctrl-btn.stop { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+  .ctrl-btn.restart { background: rgba(245,158,11,0.2); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+  .ctrl-btn:hover { opacity: .8; }
+  .ctrl-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Info table */
+  .info-table { width: 100%; border-collapse: collapse; }
+  .info-table tr td { padding: 10px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table td:first-child { color: var(--muted); width: 160px; }
+  .info-table td:last-child { font-family: 'JetBrains Mono'; font-size: 13px; color: var(--text); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 14px 20px; border-radius: 12px; font-size: 14px;
+    opacity: 0; transform: translateY(10px); transition: all .3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.green { border-color: rgba(16,185,129,0.4); color: var(--green); }
+  .toast.red { border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h2>Host<span>Bot</span></h2>
+      <p id="sideServerId">Loading...</p>
+    </div>
+    <a class="nav-item active" href="#"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item" href="#"><span class="icon">⚙️</span> Settings</a>
+    <a class="nav-item" href="#"><span class="icon">📋</span> Logs</a>
+    <a class="nav-item" href="#"><span class="icon">🔌</span> Plugins</a>
+    <a class="nav-item" href="#"><span class="icon">🗄️</span> Files</a>
+    <a class="nav-item" href="#"><span class="icon">🗃️</span> Backups</a>
+    <div class="sidebar-bottom">
+      <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="serverName">Loading...</h1>
+      <span class="status-badge" id="statusBadge">
+        <span class="dot"></span>
+        <span id="statusText">Running</span>
+      </span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">RAM Usage</div>
+        <div class="stat-val" id="ramVal">—</div>
+        <div class="stat-sub" id="ramSub">of 512MB</div>
+        <div class="progress"><div class="progress-fill" id="ramBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CPU Usage</div>
+        <div class="stat-val" id="cpuVal">—</div>
+        <div class="stat-sub">Average load</div>
+        <div class="progress"><div class="progress-fill" id="cpuBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disk Usage</div>
+        <div class="stat-val" id="diskVal">—</div>
+        <div class="stat-sub" id="diskSub">of 5GB</div>
+        <div class="progress"><div class="progress-fill" id="diskBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Uptime</div>
+        <div class="stat-val" id="uptimeVal">—</div>
+        <div class="stat-sub">Since creation</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>🎮 Server Controls</h3>
+      <div class="controls">
+        <button class="ctrl-btn start" onclick="control('start')">▶ Start</button>
+        <button class="ctrl-btn stop" onclick="control('stop')">⏹ Stop</button>
+        <button class="ctrl-btn restart" onclick="control('restart')">🔄 Restart</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>ℹ️ Server Info</h3>
+      <table class="info-table">
+        <tr><td>Server Name</td><td id="infoName">—</td></tr>
+        <tr><td>Server ID</td><td id="infoId">—</td></tr>
+        <tr><td>Status</td><td id="infoStatus">—</td></tr>
+        <tr><td>Owner Email</td><td id="infoEmail">—</td></tr>
+        <tr><td>Created</td><td id="infoCreated">—</td></tr>
+        <tr><td>RAM Allocated</td><td>512 MB</td></tr>
+        <tr><td>Disk Allocated</td><td>5 GB</td></tr>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const token = localStorage.getItem('panel_token');
+  const serverInfo = JSON.parse(localStorage.getItem('panel_server') || '{}');
+
+  if (!token) window.location.href = '/panel';
+
+  // Init sidebar
+  document.getElementById('sideServerId').textContent = serverInfo.id || '';
+  document.getElementById('serverName').textContent = serverInfo.name || 'Dashboard';
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast show ${type}`;
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  function formatUptime(seconds) {
+    if (seconds < 60) return `${seconds}s`;
+    if (seconds < 3600) return `${Math.floor(seconds/60)}m ${seconds%60}s`;
+    const h = Math.floor(seconds/3600), m = Math.floor((seconds%3600)/60);
+    return `${h}h ${m}m`;
+  }
+
+  function formatMB(mb) {
+    if (mb >= 1024) return `${(mb/1024).toFixed(1)}GB`;
+    return `${mb}MB`;
+  }
+
+  async function loadDashboard() {
+    try {
+      const res = await fetch('/api/panel/dashboard', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.status === 401) { localStorage.clear(); window.location.href = '/panel'; return; }
+      const d = await res.json();
+
+      // Update stats
+      const ramPct = Math.round((d.ram.used / d.ram.total) * 100);
+      const diskPct = Math.round((d.disk.used / d.disk.total) * 100);
+
+      document.getElementById('ramVal').textContent = formatMB(d.ram.used);
+      document.getElementById('ramSub').textContent = `of ${formatMB(d.ram.total)}`;
+      document.getElementById('ramBar').style.width = ramPct + '%';
+      if (ramPct > 80) document.getElementById('ramBar').classList.add('warn');
+
+      document.getElementById('cpuVal').textContent = d.cpu + '%';
+      document.getElementById('cpuBar').style.width = d.cpu + '%';
+      if (d.cpu > 80) document.getElementById('cpuBar').classList.add('warn');
+
+      document.getElementById('diskVal').textContent = formatMB(d.disk.used);
+      document.getElementById('diskSub').textContent = `of ${formatMB(d.disk.total)}`;
+      document.getElementById('diskBar').style.width = diskPct + '%';
+
+      document.getElementById('uptimeVal').textContent = formatUptime(d.uptime);
+
+      // Status badge
+      const isRunning = d.status === 'running';
+      const badge = document.getElementById('statusBadge');
+      badge.className = `status-badge ${isRunning ? '' : 'stopped'}`;
+      document.getElementById('statusText').textContent = isRunning ? 'Running' : 'Stopped';
+
+      // Info table
+      document.getElementById('infoName').textContent = d.name;
+      document.getElementById('infoId').textContent = d.serverId;
+      document.getElementById('infoStatus').textContent = d.status;
+      document.getElementById('infoEmail').textContent = d.ownerEmail;
+      document.getElementById('infoCreated').textContent = new Date(d.createdAt).toLocaleString();
+      document.getElementById('serverName').textContent = d.name;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function control(action) {
+    const btns = document.querySelectorAll('.ctrl-btn');
+    btns.forEach(b => b.disabled = true);
+    try {
+      const res = await fetch('/api/panel/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ action })
+      });
+      const d = await res.json();
+      if (d.success) {
+        showToast(`✅ Server ${action}ed successfully!`, 'green');
+        setTimeout(loadDashboard, 500);
+      }
+    } catch (e) {
+      showToast('❌ Control action failed', 'red');
+    }
+    btns.forEach(b => b.disabled = false);
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = '/panel';
+  }
+
+  loadDashboard();
+  setInterval(loadDashboard, 10000); // refresh every 10s
+</script>
+</body>
+</html>

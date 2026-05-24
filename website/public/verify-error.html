@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invalid Link — HostBot</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070711; color: #e2e8f0; font-family: 'Space Grotesk', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  .card { background: #0f0f1e; border: 1px solid #1e1e3a; border-radius: 24px; padding: 56px 48px; max-width: 480px; width: 100%; animation: pop .4s ease; }
+  .icon { font-size: 72px; margin-bottom: 24px; display: block; }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+  p { color: #64748b; line-height: 1.7; margin-bottom: 28px; }
+  .btn { display: inline-block; background: #5865f2; color: #fff; padding: 12px 32px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="icon">❌</span>
+  <h1>Invalid Verification Link</h1>
+  <p>This verification link is invalid or has already been used. Please request a new one using <strong>!user verify</strong> in Discord.</p>
+  <a href="/" class="btn">Go Home</a>
+</div>
+</body>
+</html>

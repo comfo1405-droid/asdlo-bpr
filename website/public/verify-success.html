@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verified! — HostBot</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #070711; color: #e2e8f0; font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  .card {
+    background: #0f0f1e; border: 1px solid #1e1e3a;
+    border-radius: 24px; padding: 56px 48px; max-width: 480px; width: 100%;
+    animation: pop .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .icon { font-size: 72px; margin-bottom: 24px; animation: spin .6s .2s ease both; display: block; }
+  h1 { font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-bottom: 12px; }
+  h1 span { color: #10b981; }
+  p { color: #64748b; line-height: 1.7; margin-bottom: 32px; }
+  .steps { text-align: left; background: #0a0a18; border-radius: 12px; padding: 20px 24px; margin-bottom: 32px; }
+  .steps p { color: #94a3b8; font-size: 14px; margin-bottom: 8px; }
+  .steps p:last-child { margin-bottom: 0; }
+  .btn {
+    display: inline-block; background: linear-gradient(135deg, #5865f2, #7c3aed);
+    color: #fff; padding: 14px 36px; border-radius: 12px;
+    font-size: 15px; font-weight: 600; text-decoration: none; transition: opacity .2s;
+  }
+  .btn:hover { opacity: .85; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+  @keyframes spin { from { transform: rotate(-30deg) scale(0); } to { transform: rotate(0) scale(1); } }
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="icon">✅</span>
+  <h1>You're <span>Verified!</span></h1>
+  <p>Your Discord account has been successfully verified. You now have full access to all HostBot features!</p>
+  <div class="steps">
+    <p>🎉 Your account is now active</p>
+    <p>🖥️ Use <strong>!server create [name]</strong> to spin up a server</p>
+    <p>👤 Use <strong>!user profile</strong> to see your dashboard</p>
+  </div>
+  <a href="/" class="btn">Back to HostBot →</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Login — HostBot</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070711; --surface: #0f0f1e; --border: #1e1e3a;
+    --accent: #5865f2; --green: #10b981; --red: #ef4444;
+    --text: #e2e8f0; --muted: #64748b;
+  }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(88,101,242,0.2), transparent);
+    pointer-events: none;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 440px;
+    position: relative;
+    animation: fadeIn .4s ease;
+  }
+  .logo { text-align: center; margin-bottom: 36px; }
+  .logo h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo h1 span { color: var(--accent); }
+  .logo p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+  input {
+    width: 100%; background: #0a0a18; border: 1px solid var(--border);
+    color: var(--text); padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; font-family: 'JetBrains Mono', monospace;
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); font-family: 'Space Grotesk', sans-serif; }
+  .btn {
+    width: 100%; background: linear-gradient(135deg, #5865f2, #7c3aed);
+    color: #fff; border: none; padding: 14px;
+    border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity .2s, transform .1s;
+    font-family: 'Space Grotesk', sans-serif;
+    margin-top: 8px;
+  }
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .error {
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5; padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; margin-bottom: 20px; display: none;
+  }
+  .back { display: block; text-align: center; margin-top: 24px; color: var(--muted); font-size: 14px; text-decoration: none; }
+  .back:hover { color: var(--text); }
+  .help { color: var(--muted); font-size: 12px; text-align: center; margin-top: 16px; line-height: 1.6; }
+  .help code { background: rgba(88,101,242,0.15); color: #818cf8; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono'; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <h1>Host<span>Bot</span> Panel</h1>
+    <p>Enter your server credentials to continue</p>
+  </div>
+
+  <div class="error" id="errorMsg"></div>
+
+  <div class="form-group">
+    <label>Server ID</label>
+    <input type="text" id="serverId" placeholder="e.g. A1B2C3D4" autocomplete="off">
+  </div>
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="your-server-admin" autocomplete="off">
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••••••">
+  </div>
+
+  <button class="btn" id="loginBtn" onclick="login()">Login to Panel →</button>
+
+  <p class="help">
+    Credentials were sent to your email and Discord DMs when you ran<br>
+    <code>!server create [name]</code> in Discord.
+  </p>
+
+  <a href="/" class="back">← Back to home</a>
+</div>
+
+<script>
+  // Pre-fill server ID from URL
+  const pathParts = window.location.pathname.split('/');
+  const urlServerId = pathParts[pathParts.length - 1];
+  if (urlServerId && urlServerId !== 'panel') {
+    document.getElementById('serverId').value = urlServerId;
+    document.getElementById('username').focus();
+  }
+
+  async function login() {
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('errorMsg');
+    err.style.display = 'none';
+
+    const serverId = document.getElementById('serverId').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!serverId || !username || !password) {
+      err.textContent = 'Please fill in all fields.';
+      err.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Logging in...';
+
+    try {
+      const res = await fetch('/api/panel/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serverId, username, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        err.textContent = data.error || 'Login failed.';
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Login to Panel →';
+        return;
+      }
+
+      localStorage.setItem('panel_token', data.token);
+      localStorage.setItem('panel_server', JSON.stringify(data.server));
+      window.location.href = '/dashboard.html';
+    } catch (e) {
+      err.textContent = 'Network error. Please try again.';
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Login to Panel →';
+    }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>
